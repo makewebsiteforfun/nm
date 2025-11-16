@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kingdom Conquest Chronicles</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+     <link rel="icon" href="./cover page.png" type="image/x-icon">
+
+</head>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+
+    body {
+        font-family: 'Tajawal', sans-serif;
+        background-color: #d9c9a9; /* Beige background */
+        color: #722f37; /* Wine color for text */
+    }
+
+    /* Animation for winner highlight */
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    .winner {
+        animation: pulse 2s infinite;
+        box-shadow: 0 0 20px rgba(234, 179, 8, 0.7);
+        transform: scale(1.02);
+        transition: transform 0.3s ease;
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+    }
+.player-input {
+    background: #f8fafc;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.player-input label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.player-input input,
+.player-input select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+#update-stats {
+    transition: all 0.2s;
+}
+#update-stats:hover,
+#download-scores:hover,
+#start-timer:hover,
+#pause-timer:hover,
+#reset-timer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#timer-display {
+    font-family: monospace;
+    color: #1e40af;
+}
+</style>
+<body class="bg-gray-100 min-h-screen">
+    <custom-navbar></custom-navbar>
+    <main class="container mx-auto px-4 py-8">
+        <div id="winner-announcement" class="max-w-4xl mx-auto"></div>
+        <div id="game-timer" class="max-w-md mx-auto mb-8 bg-white p-4 rounded-lg shadow-md text-center">
+            <h3 class="text-xl font-semibold mb-2">Game Timer</h3>
+            <div id="timer-display" class="text-3xl font-bold mb-4">04:00:00</div>
+            <div class="flex justify-center gap-4">
+                <button id="start-timer" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                    Start
+                </button>
+                <button id="pause-timer" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded" disabled>
+                    Pause
+                </button>
+                <button id="reset-timer" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" disabled>
+                    Reset
+                </button>
+            </div>
+        </div>
+<section class="mb-12 text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Kingdom Conquest:The Rivals 👑</h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Track your conquests and determine the new ruler of Hizzin Kingdom
+            </p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Current Game Status</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <custom-game-card 
+                    title="Lands Conquered" 
+                    value="0" 
+                    icon="map">
+                </custom-game-card>
+                <custom-game-card 
+                    title="Total Wars Won" 
+                    value="0" 
+                    icon="shield">
+                </custom-game-card>
+                <custom-game-card 
+                    title="Faction Cards" 
+                    value="0" 
+                    icon="award">
+                </custom-game-card>
+            </div>
+        </section>
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Players</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <custom-player-card 
+                    role="King" 
+                    name="Player 1" 
+                    lands="0" 
+                    wars="0" 
+                    resources="0" 
+                    faction="No">
+                </custom-player-card>
+                <custom-player-card 
+                    role="Knight" 
+                    name="Player 2" 
+                    lands="0" 
+                    wars="0" 
+                    resources="0" 
+                    faction="No">
+                </custom-player-card>
+                <custom-player-card 
+                    role="Servant" 
+                    name="Player 3" 
+                    lands="0" 
+                    wars="0" 
+                    resources="0" 
+                    faction="No">
+                </custom-player-card>
+                <custom-player-card 
+                    role="Farmer" 
+                    name="Player 4" 
+                    lands="0" 
+                    wars="0" 
+                    resources="0" 
+                    faction="No">
+                </custom-player-card>
+                <custom-player-card 
+                    role="Peasant" 
+                    name="Player 5" 
+                    lands="0" 
+                    wars="0" 
+                    resources="0" 
+                    faction="No">
+                </custom-player-card>
+            </div>
+
+            <div class="mt-8 bg-white  p-6 rounded-lg shadow-md">
+                <h3 class="text-xl font-semibold  text-gray-800 mb-4 text-center">Update Player Stats</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="player-input">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Player 1 (King)</label>
+                        <input type="number" min="0" class="lands-input" data-player="0" placeholder="Lands" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="wars-input" data-player="0" placeholder="Wars Won" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="resources-input" data-player="0" placeholder="Resources" class="mb-2 w-full p-2 border rounded">
+                        <select class="faction-input" data-player="0" class="w-full p-2 border rounded">
+                            <option value="false">No Faction</option>
+                            <option value="true">Has Faction</option>
+                        </select>
+                        <input type="number" min="0" class="shops-input" data-player="0" placeholder="Shops" class="mb-2 w-full p-2 border rounded">
+                        <select class="secretroads-input" data-player="0" class="w-full p-2 border rounded">
+                            <option value="false">No Secret Roads</option>
+                            <option value="true">Has Secret Roads</option>
+                        </select>
+</div>
+                    <!-- Repeat for other 4 players -->
+                    <div class="player-input">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Player 2 (Knight)</label>
+                        <input type="number" min="0" class="lands-input" data-player="1" placeholder="Lands" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="wars-input" data-player="1" placeholder="Wars Won" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="resources-input" data-player="1" placeholder="Resources" class="mb-2 w-full p-2 border rounded">
+                        <select class="faction-input" data-player="1" class="w-full p-2 border rounded">
+                            <option value="false">No Faction</option>
+                            <option value="true">Has Faction</option>
+                        </select>
+                        <input type="number" min="0" class="shops-input" data-player="1" placeholder="Shops" class="mb-2 w-full p-2 border rounded">
+                        <select class="secretroads-input" data-player="1" class="w-full p-2 border rounded">
+                            <option value="false">No Secret Roads</option>
+                            <option value="true">Has Secret Roads</option>
+                        </select>
+</div>
+                    <div class="player-input">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Player 3 (Servant)</label>
+                        <input type="number" min="0" class="lands-input" data-player="2" placeholder="Lands" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="wars-input" data-player="2" placeholder="Wars Won" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="resources-input" data-player="2" placeholder="Resources" class="mb-2 w-full p-2 border rounded">
+                        <select class="faction-input" data-player="2" class="w-full p-2 border rounded">
+                            <option value="false">No Faction</option>
+                            <option value="true">Has Faction</option>
+                        </select>
+                        <input type="number" min="0" class="shops-input" data-player="2" placeholder="Shops" class="mb-2 w-full p-2 border rounded">
+                        <select class="secretroads-input" data-player="2" class="w-full p-2 border rounded">
+                            <option value="false">No Secret Roads</option>
+                            <option value="true">Has Secret Roads</option>
+                        </select>
+</div>
+                    <div class="player-input">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Player 4 (Farmer)</label>
+                        <input type="number" min="0" class="lands-input" data-player="3" placeholder="Lands" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="wars-input" data-player="3" placeholder="Wars Won" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="resources-input" data-player="3" placeholder="Resources" class="mb-2 w-full p-2 border rounded">
+                        <select class="faction-input" data-player="3" class="w-full p-2 border rounded">
+                            <option value="false">No Faction</option>
+                            <option value="true">Has Faction</option>
+                        </select>
+                        <input type="number" min="0" class="shops-input" data-player="3" placeholder="Shops" class="mb-2 w-full p-2 border rounded">
+                        <select class="secretroads-input" data-player="3" class="w-full p-2 border rounded">
+                            <option value="false">No Secret Roads</option>
+                            <option value="true">Has Secret Roads</option>
+                        </select>
+</div>
+                    <div class="player-input">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Player 5 (Peasant)</label>
+                        <input type="number" min="0" class="lands-input" data-player="4" placeholder="Lands" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="wars-input" data-player="4" placeholder="Wars Won" class="mb-2 w-full p-2 border rounded">
+                        <input type="number" min="0" class="resources-input" data-player="4" placeholder="Resources" class="mb-2 w-full p-2 border rounded">
+                        <select class="faction-input" data-player="4" class="w-full p-2 border rounded">
+                            <option value="false">No Faction</option>
+                            <option value="true">Has Faction</option>
+                        </select>
+                        <input type="number" min="0" class="shops-input" data-player="4" placeholder="Shops" class="mb-2 w-full p-2 border rounded">
+                        <select class="secretroads-input" data-player="4" class="w-full p-2 border rounded">
+                            <option value="false">No Secret Roads</option>
+                            <option value="true">Has Secret Roads</option>
+                        </select>
+</div>
+                </div>
+                <div class="mt-4 text-center">
+                <button id="update-stats" class="bg-[#722f37] hover:bg-[#5a2430] text-white font-bold py-2 px-4 rounded">
+                    Update All Stats
+                </button>
+                <button id="download-scores" class="bg-[#722f37] hover:bg-[#5a2430] text-white font-bold py-2 px-4 rounded ml-4">
+                    <i data-feather="download"></i> Download Scores
+                </button>
+            </div>
+        </div>
+</section>
+<section class="mt-12 bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Game Rules</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-xl font-medium text-gray-700 mb-2">English Rules</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                        <li>Each player begins the game as one of the five roles: King, Knight, Servant, Farmer, or Peasant.</li>
+                        <li>Throughout the game, the Dealer records all major achievements: the lands a player conquers, the resources they collect, the wars they win, the number of shops they own, the secret roads they unlock, and the faction cards they earn.</li>
+                        <li>Faction Cards and Opened Secret Roads grant hidden bonuses that are calculated at the end of the game.</li>
+                        <li>When the game timer ends (3–4 hours depending on negotiations), players calculate their final score based on:
+<br>
+Lands conquered
+<br>
+Resources gathered (Water, Meat, Wood, etc.)
+<br>
+
+Wars won
+<br>
+
+Faction Cards
+<br>
+
+Shops/Markets owned
+<br>
+
+Secret Roads opened</li>
+                        <li>The player with the highest total score is crowned:
+“The New Ruler of Hizzin Kingdom.”</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-medium text-gray-700 mb-2">القواعد بالعربية</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-600" dir="rtl">
+                        <li>يبدأ كل لاعب بأحد الأدوار الخمسة: الملك، الفارس، الخادم، المزارع، أو الفلاح</li>
+                        <li>خلال مجريات اللعبة، يقوم التاجر بتسجيل جميع الإنجازات الرئيسية: الأراضي التي يسيطر عليها اللاعب، الموارد التي يجمعها، الحروب التي يفوز بها، عدد المتاجر التي يمتلكها، الطرق السرّية التي يفتحها، وبطاقات الفصائل التي يحصل عليها. .</li>
+                        <li>   بطاقات الفصائل و الطرق السرّية التي يفتحها اللاعب تمنحه نقاطاً إضافية تُحتسب في نهاية اللعبة. </li>
+                        <li>عند انتهاء المؤقت (من ٣ إلى ٤ ساعات بحسب المفاوضات داخل اللعبة)، يتم حساب النتيجة النهائية لكل لاعب بناءً على:
+
+الأراضي التي غزاها
+<br>
+
+الموارد التي جمعها (ماء، لحم، خشب، إلخ…)
+<br>
+
+الحروب التي ربحها
+<br>
+
+بطاقات الفصائل
+<br>
+
+المتاجر/الأسواق التي يمتلكها
+<br>
+
+الطرق السرّية التي فتحه </li>
+                        <li> اللاعب الذي يحصل على أعلى مجموع نقاط يُتوَّج:
+"الحاكم الجديد لمملكة حزين".</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        feather.replace();
+    </script>
+    <script>
+        
+// Wait for confetti to load
+let confettiReady = false;
+const confettiScript = document.createElement('script');
+confettiScript.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js';
+confettiScript.onload = () => {
+    confettiReady = true;
+    initApp();
+};
+document.head.appendChild(confettiScript);
+
+function initApp() {
+    // Timer functionality
+let timerInterval;
+    let totalSeconds = 4 * 60 * 60; // 4 hours in seconds
+    let isRunning = false;
+    let remainingSeconds = totalSeconds;
+
+    function updateTimerDisplay() {
+        const hours = Math.floor(remainingSeconds / 3600);
+        const minutes = Math.floor((remainingSeconds % 3600) / 60);
+        const seconds = remainingSeconds % 60;
+        document.getElementById('timer-display').textContent = 
+            `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        if (!isRunning) {
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    document.getElementById('start-timer').disabled = true;
+                    document.getElementById('pause-timer').disabled = true;
+                }
+            }, 1000);
+            
+            document.getElementById('start-timer').disabled = true;
+            document.getElementById('pause-timer').disabled = false;
+            document.getElementById('reset-timer').disabled = false;
+        }
+    }
+
+    function pauseTimer() {
+        if (isRunning) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById('start-timer').disabled = false;
+            document.getElementById('pause-timer').disabled = true;
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        remainingSeconds = totalSeconds;
+        updateTimerDisplay();
+        document.getElementById('start-timer').disabled = false;
+        document.getElementById('pause-timer').disabled = true;
+        document.getElementById('reset-timer').disabled = true;
+    }
+
+    document.getElementById('start-timer').addEventListener('click', startTimer);
+    document.getElementById('pause-timer').addEventListener('click', pauseTimer);
+    document.getElementById('reset-timer').addEventListener('click', resetTimer);
+
+    // Initialize game state
+const gameState = {
+        players: [
+            { role: 'King', name: 'Player 1', lands: 0, wars: 0, resources: 0, faction: false, shops: 0, secretroads: false },
+            { role: 'Knight', name: 'Player 2', lands: 0, wars: 0, resources: 0, faction: false, shops: 0, secretroads: false },
+            { role: 'Servant', name: 'Player 3', lands: 0, wars: 0, resources: 0, faction: false, shops: 0, secretroads: false },
+            { role: 'Farmer', name: 'Player 4', lands: 0, wars: 0, resources: 0, faction: false, shops: 0, secretroads: false },
+            { role: 'Peasant', name: 'Player 5', lands: 0, wars: 0, resources: 0, faction: false, shops: 0, secretroads: false }
+],
+        totalLands: 0,
+        totalWars: 0,
+        totalFactions: 0
+    };
+
+    // Function to calculate winner
+    function calculateWinner() {
+        return gameState.players.map(player => {
+            const points = (player.lands * 2) + (player.wars * 3) + (player.resources) + 
+                          (player.faction ? 150 : 0) + (player.shops * 2) + (player.secretroads ? 3 : 0);
+            return { ...player, points };
+        }).sort((a, b) => b.points - a.points)[0];
+    }
+function triggerFireworks() {
+    if (!confettiReady) return;
+const duration = 15 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                
+                // Since particles fall down, start a bit higher than random
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { 
+                        x: randomInRange(0.1, 0.3), 
+                        y: Math.random() - 0.2 
+                    }
+                });
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { 
+                        x: randomInRange(0.7, 0.9), 
+                        y: Math.random() - 0.2 
+                    }
+                });
+            }, 250);
+    }
+
+    // Handle stat updates
+document.getElementById('update-stats')?.addEventListener('click', () => {
+        // Reset totals
+        gameState.totalLands = 0;
+        gameState.totalWars = 0;
+        gameState.totalFactions = 0;
+
+        // Update each player's stats
+        gameState.players.forEach((player, index) => {
+            player.lands = parseInt(document.querySelector(`.lands-input[data-player="${index}"]`).value) || 0;
+            player.wars = parseInt(document.querySelector(`.wars-input[data-player="${index}"]`).value) || 0;
+            player.resources = parseInt(document.querySelector(`.resources-input[data-player="${index}"]`).value) || 0;
+            player.faction = document.querySelector(`.faction-input[data-player="${index}"]`).value === 'true';
+            player.shops = parseInt(document.querySelector(`.shops-input[data-player="${index}"]`).value) || 0;
+            player.secretroads = document.querySelector(`.secretroads-input[data-player="${index}"]`).value === 'true';
+// Update totals
+            gameState.totalLands += player.lands;
+            gameState.totalWars += player.wars;
+            if (player.faction) gameState.totalFactions++;
+        });
+        updateUI(true);
+});
+    // Don't show winner on initial load
+    function updateUI(showWinner = false) {
+        // Update game cards
+        document.querySelectorAll('custom-game-card').forEach((card, index) => {
+            if (index === 0) card.setAttribute('value', gameState.totalLands);
+            if (index === 1) card.setAttribute('value', gameState.totalWars);
+            if (index === 2) card.setAttribute('value', gameState.totalFactions);
+        });
+
+        // Update player cards
+        document.querySelectorAll('custom-player-card').forEach((card, index) => {
+            const player = gameState.players[index];
+            card.setAttribute('name', player.name);
+            card.setAttribute('lands', player.lands);
+            card.setAttribute('wars', player.wars);
+            card.setAttribute('resources', player.resources);
+            card.setAttribute('faction', player.faction ? 'Yes' : 'No');
+            card.setAttribute('shops', player.shops);
+            card.setAttribute('secretroads', player.secretroads ? 'Yes' : 'No');
+            // Only highlight winner if showWinner is true
+            if (showWinner && player.name === calculateWinner().name) {
+                card.setAttribute('winner', 'true');
+            } else {
+                card.setAttribute('winner', 'false');
+            }
+        });
+
+        // Show winner announcement only if showWinner is true
+        if (showWinner) {
+            const winner = calculateWinner();
+            const winnerAnnouncement = document.getElementById('winner-announcement');
+            if (winnerAnnouncement) {
+                winnerAnnouncement.innerHTML = `
+                    <div class="bg-gradient-to-r from-yellow-100 to-yellow-200 border-l-4 border-yellow-500 text-yellow-900 p-6 mb-6 rounded-lg shadow-lg text-center">
+                        <h2 class="text-3xl font-bold mb-2">🎉 Congratulations! 🎉</h2>
+                        <p class="text-xl font-semibold">${winner.name} (${winner.role}) is leading!</p>
+                        <p class="text-lg">Total Points: ${winner.points}</p>
+                    </div>
+                `;
+                
+                // Trigger fireworks
+                triggerFireworks();
+            }
+        }
+    }
+    // Initial UI update without winner
+    updateUI(false);
+
+    // Export scores to CSV
+document.getElementById('download-scores')?.addEventListener('click', () => {
+        // Prepare CSV content
+        let csvContent = "Player Name,Role,Lands,Wars,Resources,Faction,Points\n";
+        
+        gameState.players.forEach(player => {
+            const points = (player.lands * 2) + (player.wars * 3) + (player.resources) + (player.faction ? 5 : 0);
+            csvContent += `"${player.name}",${player.role},${player.lands},${player.wars},${player.resources},${player.faction ? "Yes" : "No"},${player.shops},${player.secretroads ? "Yes" : "No"},${points}\n`;
+});
+
+        // Add game totals
+        csvContent += `\nGame Summary\n`;
+        csvContent += `Total Lands,${gameState.totalLands}\n`;
+        csvContent += `Total Wars,${gameState.totalWars}\n`;
+        csvContent += `Total Factions,${gameState.totalFactions}\n`;
+        
+        // Create download link
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `kingdom-scores-${new Date().toISOString().slice(0,10)}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+}
+
+// Initialize feather icons when new ones are added
+document.addEventListener('click', function() {
+    feather.replace();
+});
+class CustomGameCard extends HTMLElement {
+    static get observedAttributes() {
+        return ['title', 'value', 'icon'];
+    }
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (this.shadowRoot) {
+            if (name === 'title') {
+                this.shadowRoot.querySelector('h3').textContent = newValue;
+            } else if (name === 'value') {
+                this.shadowRoot.querySelector('.value').textContent = newValue;
+            } else if (name === 'icon') {
+                const icon = this.shadowRoot.querySelector('i');
+                icon.setAttribute('data-feather', newValue);
+                feather.replace();
+            }
+        }
+    }
+    
+    connectedCallback() {
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.innerHTML = `
+            <style>
+                .card {
+                    background: white;
+                    border-radius: 0.5rem;
+                    padding: 1.5rem;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                    text-align: center;
+                    transition: transform 0.2s;
+                }
+                
+                .card:hover {
+                    transform: translateY(-4px);
+                }
+                
+                .icon-container {
+                    width: 3rem;
+                    height: 3rem;
+                    border-radius: 50%;
+                    background: #e0e7ff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 1rem;
+                    color: #4f46e5;
+                }
+                
+                h3 {
+                    font-size: 1.125rem;
+                    font-weight: 600;
+                    color: #4b5563;
+                    margin-bottom: 0.5rem;
+                }
+                
+                .value {
+                    font-size: 2rem;
+                    font-weight: 700;
+                    color: #1f2937;
+                }
+            </style>
+            
+            <div class="card">
+                <div class="icon-container">
+                    <i data-feather="${this.getAttribute('icon') || 'help-circle'}"></i>
+                </div>
+                <h3>${this.getAttribute('title') || 'Stat'}</h3>
+                <div class="value">${this.getAttribute('value') || '0'}</div>
+            </div>
+        `;
+        
+        feather.replace();
+    }
+}
+
+customElements.define('custom-game-card', CustomGameCard);
+class CustomPlayerCard extends HTMLElement {
+    static get observedAttributes() {
+        return ['role', 'name', 'lands', 'wars', 'resources', 'faction', 'shops', 'secretroads', 'winner'];
+}
+    
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (this.shadowRoot) {
+            if (name === 'role') {
+                this.shadowRoot.querySelector('.role').textContent = newValue;
+                this.updateRoleStyle(newValue);
+            } else if (name === 'name') {
+                this.shadowRoot.querySelector('.name').textContent = newValue;
+            } else if (name === 'lands') {
+                this.shadowRoot.querySelector('.lands-value').textContent = newValue;
+            } else if (name === 'wars') {
+                this.shadowRoot.querySelector('.wars-value').textContent = newValue;
+            } else if (name === 'resources') {
+                this.shadowRoot.querySelector('.resources-value').textContent = newValue;
+            } else if (name === 'faction') {
+                this.shadowRoot.querySelector('.faction-value').textContent = newValue;
+            } else if (name === 'shops') {
+                this.shadowRoot.querySelector('.shops-value').textContent = newValue;
+            } else if (name === 'secretroads') {
+                this.shadowRoot.querySelector('.secretroads-value').textContent = newValue;
+} else if (name === 'winner') {
+                this.updateWinnerHighlight(newValue);
+            }
+        }
+    }
+
+    updateWinnerHighlight(isWinner) {
+        const card = this.shadowRoot.querySelector('.card');
+        if (isWinner === 'true') {
+            card.classList.add('winner');
+        } else {
+            card.classList.remove('winner');
+        }
+    }
+    
+    updateRoleStyle(role) {
+        const roleElement = this.shadowRoot.querySelector('.role');
+        roleElement.className = 'role text-sm font-semibold px-2 py-1 rounded-full';
+        
+        switch(role) {
+            case 'King':
+                roleElement.classList.add('bg-purple-100', 'text-purple-800');
+                break;
+            case 'Knight':
+                roleElement.classList.add('bg-blue-100', 'text-blue-800');
+                break;
+            case 'Servant':
+                roleElement.classList.add('bg-green-100', 'text-green-800');
+                break;
+            case 'Farmer':
+                roleElement.classList.add('bg-yellow-100', 'text-yellow-800');
+                break;
+            case 'Peasant':
+                roleElement.classList.add('bg-red-100', 'text-red-800');
+                break;
+            default:
+                roleElement.classList.add('bg-gray-100', 'text-gray-800');
+        }
+    }
+    
+    connectedCallback() {
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.innerHTML = `
+            <style>
+                .card {
+                    background: white;
+                    border-radius: 0.5rem;
+                    padding: 1.5rem;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                    transition: all 0.3s ease;
+                }
+                
+                .card:hover {
+                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                }
+                
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 1rem;
+                }
+                
+                .name {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    color: #1f2937;
+                }
+                
+                .stats {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 0.75rem;
+                }
+                
+                .stat {
+                    display: flex;
+                    flex-direction: column;
+                }
+                
+                .stat-label {
+                    font-size: 0.75rem;
+                    color: #6b7280;
+                    margin-bottom: 0.25rem;
+                }
+                
+                .stat-value {
+                    font-weight: 600;
+                    color: #1f2937;
+                }
+
+                /* Winner Highlight */
+                .winner {
+                    border: 3px solid #f59e0b;
+                    box-shadow: 0 0 15px rgba(245, 158, 11, 0.7);
+                }
+            </style>
+            
+            <div class="card">
+                <div class="header">
+                    <div class="name">${this.getAttribute('name') || 'Player'}</div>
+                    <div class="role">${this.getAttribute('role') || 'Role'}</div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Lands</span>
+                        <span class="stat-value lands-value">${this.getAttribute('lands') || '0'}</span>
+                    </div>
+                    
+                    <div class="stat">
+                        <span class="stat-label">Wars Won</span>
+                        <span class="stat-value wars-value">${this.getAttribute('wars') || '0'}</span>
+                    </div>
+
+                    <div class="stat">
+                        <span class="stat-label">Resources</span>
+                        <span class="stat-value resources-value">${this.getAttribute('resources') || '0'}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Faction Cards</span>
+                        <span class="stat-value faction-value">${this.getAttribute('faction') || '0'}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Shops</span>
+                        <span class="stat-value shops-value">${this.getAttribute('shops') || '0'}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Secret Roads</span>
+                        <span class="stat-value secretroads-value">${this.getAttribute('secretroads') || 'No'}</span>
+                    </div>
+</div>
+            </div>
+        `;
+
+        // Apply initial role style & winner highlight
+        this.updateRoleStyle(this.getAttribute('role'));
+        this.updateWinnerHighlight(this.getAttribute('winner'));
+    }
+}
+
+customElements.define('custom-player-card', CustomPlayerCard);
+feather.replace();
+        class CustomNavbar extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.innerHTML = `
+      <style>
+        nav {
+          background-color: #722F37;
+          padding: 1.5rem 2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .logo {
+          color: white;
+          font-family: 'Playfair Display', serif;
+          font-weight: 700;
+          font-size: 1.5rem;
+          letter-spacing: 1px;
+        }
+        .nav-links {
+          display: flex;
+          gap: 2rem;
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          align-items: center;
+        }
+        a {
+          color: white;
+          text-decoration: none;
+          font-weight: 500;
+          transition: opacity 0.2s;
+          font-size: 1.1rem;
+        }
+        a:hover {
+          opacity: 0.9;
+        }
+       
+      </style>
+      <nav>
+        <a href="rulebook.html" class="logo">The Rivals</a>
+        <ul class="nav-links">
+          <li><a href="rulebook.html">Home</a></li>
+          <li><a href="./countbar.html">Counterbar</a></li>
+          <li><a href="./index.html#contact">Contact</a></li>
+          </li>
+        </ul>
+      </nav>
+    `;
+  }
+}
+customElements.define('custom-navbar', CustomNavbar);
+    </script>
+</body>
+</html>
